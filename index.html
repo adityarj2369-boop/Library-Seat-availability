@@ -1,0 +1,529 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LibraSpace | Smart Library</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7fc;color:#172033}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+header{height:75px;background:white;display:flex;align-items:center;justify-content:space-between;padding:0 6%;box-shadow:0 2px 12px #00000010;position:sticky;top:0;z-index:10}
+.logo{font-size:24px;font-weight:800;color:#2346a0}
+nav{display:flex;gap:25px}
+nav a{text-decoration:none;color:#475569;font-weight:600;font-size:14px}
+nav a:hover{color:#2563eb}
+.header-btn,.primary{background:#2563eb;color:white;padding:12px 20px;border-radius:8px;font-weight:bold}
+.hero{background:linear-gradient(120deg,#101e49,#2855bb);color:white;padding:90px 9%;display:flex;align-items:center;justify-content:space-between;gap:40px}
+.hero-content{max-width:600px}
+.hero small{color:#93c5fd;letter-spacing:3px;font-weight:bold}
+.hero h1{font-size:52px;line-height:1.15;margin:20px 0}
+.hero p{color:#dbeafe;line-height:1.8;margin-bottom:30px}
+.hero-card{background:#ffffff18;border:1px solid #ffffff40;border-radius:18px;padding:35px;width:280px}
+.hero-card .big{font-size:55px;margin-bottom:15px}
+.hero-card p{margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:white;padding:30px 8%;text-align:center;gap:20px}
+.stat h2{font-size:30px;color:#2563eb}
+.stat p{color:#64748b;margin-top:7px;font-size:14px}
+section.content{padding:65px 8%}
+.heading{text-align:center;margin-bottom:35px}
+.heading small{color:#2563eb;font-weight:bold;letter-spacing:2px}
+.heading h2{font-size:32px;margin:12px 0}
+.heading p{color:#64748b}
+.filters{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:25px}
+.filters select,.filters input{padding:12px;border:1px solid #dbe2ee;border-radius:8px;background:white}
+.legend{display:flex;justify-content:center;gap:22px;margin-bottom:25px;font-size:13px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
+.green{background:#16a34a}.red{background:#dc2626}.blue{background:#2563eb}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:900px;margin:auto}
+.seat{background:white;border:2px solid #bbf7d0;border-radius:12px;padding:24px 8px;text-align:center;transition:.2s}
+.seat.available{cursor:pointer}
+.seat.available:hover{transform:translateY(-4px);box-shadow:0 8px 20px #0001}
+.seat.occupied{background:#fee2e2;border-color:#fca5a5;color:#b91c1c;cursor:not-allowed}
+.seat.selected{background:#dbeafe;border-color:#2563eb;color:#1d4ed8}
+.seat.booked{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+.seat h3{margin-bottom:9px}
+.seat p{font-size:12px}
+.seat .features{font-size:11px;color:#64748b;margin-top:10px;line-height:1.6}
+.booking{max-width:900px;background:white;padding:22px;border-radius:12px;margin:25px auto;display:flex;align-items:center;justify-content:space-between;gap:15px;box-shadow:0 3px 15px #00000008}
+.booking p{color:#64748b;font-size:13px;margin-top:7px}
+.facilities{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.facility{background:white;padding:25px;border-radius:13px;box-shadow:0 3px 15px #00000008}
+.facility .icon{font-size:35px;margin-bottom:15px}
+.facility h3{margin-bottom:10px}
+.facility p{font-size:13px;color:#64748b;line-height:1.6}
+.status{display:inline-block;color:#16a34a;font-weight:bold;font-size:12px;margin-top:15px}
+.dashboard{background:#eaf1ff}
+.dashboard-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.dash-card{background:white;border-radius:12px;padding:25px}
+.dash-card h3{color:#64748b;font-size:14px}
+.dash-card h2{color:#2563eb;font-size:30px;margin-top:12px}
+.history-list{background:white;padding:20px;border-radius:12px;max-width:850px;margin:auto}
+.history-item{display:flex;justify-content:space-between;padding:15px 5px;border-bottom:1px solid #e2e8f0;gap:12px}
+.history-item:last-child{border:0}
+.tag{background:#dcfce7;color:#166534;padding:5px 10px;border-radius:20px;font-size:11px}
+footer{background:#111e43;color:white;text-align:center;padding:40px 15px}
+footer p{color:#bfdbfe;margin-top:10px;font-size:13px}
+.modal-bg{display:none;position:fixed;inset:0;background:#0009;z-index:30;align-items:center;justify-content:center;padding:15px}
+.modal{background:white;padding:30px;border-radius:15px;width:100%;max-width:400px}
+.modal h2{margin-bottom:20px}
+.modal input,.modal select{width:100%;padding:13px;margin-bottom:13px;border:1px solid #cbd5e1;border-radius:8px}
+.modal .primary{width:100%}
+.close{float:right;background:none;font-size:24px}
+.admin{background:#fff7ed}
+.empty{text-align:center;padding:30px;color:#64748b}
+.hidden{display:none!important}
+@media(max-width:800px){
+.hero{flex-direction:column;align-items:flex-start}
+.hero h1{font-size:40px}
+.stats{grid-template-columns:repeat(2,1fr)}
+.facilities{grid-template-columns:repeat(2,1fr)}
+nav{gap:10px}
+.seats{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:500px){
+header{padding:12px 4%;height:auto;flex-wrap:wrap;gap:12px}
+nav{order:3;width:100%;justify-content:space-between}
+nav a{font-size:12px}
+.hero{padding:60px 7%}
+.hero h1{font-size:35px}
+.hero-card{width:100%}
+.seats{grid-template-columns:repeat(2,1fr)}
+.facilities,.dashboard-grid{grid-template-columns:1fr}
+.booking{flex-direction:column;align-items:flex-start}
+.booking button{width:100%}
+.legend{gap:10px;flex-wrap:wrap}
+section.content{padding:50px 5%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">📚 LibraSpace</div>
+ <nav>
+  <a href="#home">Home</a>
+  <a href="#seats">Find Seats</a>
+  <a href="#facilities">Facilities</a>
+  <a href="#history">My Bookings</a>
+  <a href="#admin">Admin</a>
+ </nav>
+ <button class="header-btn" onclick="openLogin()">Student Login</button>
+</header>
+
+<section class="hero" id="home">
+ <div class="hero-content">
+  <small>SMART LIBRARY MANAGEMENT</small>
+  <h1>Your Perfect Study Space Awaits.</h1>
+  <p>Find available library seats, check Wi-Fi and charging facilities, and reserve your study space in just a few clicks.</p>
+  <a href="#seats" class="primary" style="text-decoration:none">Explore Seats →</a>
+ </div>
+ <div class="hero-card">
+  <div class="big">📖</div>
+  <h2>Study Smarter</h2>
+  <p>Less searching. More learning. A better library experience.</p>
+ </div>
+</section>
+
+<div class="stats">
+ <div class="stat"><h2 id="total">24</h2><p>Total Seats</p></div>
+ <div class="stat"><h2 id="available">18</h2><p>Available Seats</p></div>
+ <div class="stat"><h2 id="occupied">6</h2><p>Occupied Seats</p></div>
+ <div class="stat"><h2 id="booked">0</h2><p>Your Bookings</p></div>
+</div>
+
+<section class="content" id="seats">
+ <div class="heading">
+  <small>BOOK YOUR SPACE</small>
+  <h2>Find Your Study Seat</h2>
+  <p>Select a floor and find the seat that suits you.</p>
+ </div>
+
+ <div class="filters">
+  <select id="floor" onchange="renderSeats()">
+   <option value="1">Floor 1</option>
+   <option value="2">Floor 2</option>
+   <option value="3">Floor 3</option>
+  </select>
+  <select id="filter" onchange="renderSeats()">
+   <option value="all">All Facilities</option>
+   <option value="wifi">Wi-Fi</option>
+   <option value="charging">Charging Point</option>
+   <option value="quiet">Quiet Zone</option>
+  </select>
+  <input type="text" id="search" placeholder="Search seat..." oninput="renderSeats()">
+ </div>
+
+ <div class="legend">
+  <span><i class="dot green"></i>Available</span>
+  <span><i class="dot red"></i>Occupied</span>
+  <span><i class="dot blue"></i>Selected</span>
+  <span><i class="dot" style="background:#f59e0b"></i>Booked</span>
+ </div>
+
+ <div class="seats" id="seatContainer"></div>
+
+ <div class="booking">
+  <div>
+   <h3 id="selectedName">No seat selected</h3>
+   <p id="selectedInfo">Choose an available seat to continue.</p>
+  </div>
+  <button class="primary" onclick="confirmBooking()">Confirm Booking</button>
+ </div>
+</section>
+
+<section class="content" id="facilities" style="background:#eaf1ff">
+ <div class="heading">
+  <small>LIBRARY AMENITIES</small>
+  <h2>Everything You Need</h2>
+  <p>Facilities designed to improve your study experience.</p>
+ </div>
+ <div class="facilities">
+  <div class="facility">
+   <div class="icon">📶</div>
+   <h3>Wi-Fi Connectivity</h3>
+   <p>Find seats with Wi-Fi facility.</p>
+   <span class="status">● Demo information</span>
+  </div>
+  <div class="facility">
+   <div class="icon">🔌</div>
+   <h3>Charging Points</h3>
+   <p>Find a place to charge your laptop.</p>
+   <span class="status">● Demo information</span>
+  </div>
+  <div class="facility">
+   <div class="icon">🤫</div>
+   <h3>Quiet Study Zone</h3>
+   <p>Find a peaceful environment for studying.</p>
+   <span class="status">● Demo information</span>
+  </div>
+  <div class="facility">
+   <div class="icon">🪑</div>
+   <h3>Personal Space</h3>
+   <p>Choose a comfortable study location.</p>
+   <span class="status">● Demo information</span>
+  </div>
+ </div>
+</section>
+
+<section class="content" id="history">
+ <div class="heading">
+  <small>YOUR ACTIVITY</small>
+  <h2>My Booking History</h2>
+  <p>View your reservations made on this browser.</p>
+ </div>
+ <div class="history-list" id="historyList"></div>
+</section>
+
+<section class="content admin" id="admin">
+ <div class="heading">
+  <small>ADMIN PANEL</small>
+  <h2>Library Overview</h2>
+  <p>Sample administrative statistics for the demonstration.</p>
+ </div>
+ <div class="dashboard-grid">
+  <div class="dash-card"><h3>Total Library Seats</h3><h2 id="adminTotal">72</h2></div>
+  <div class="dash-card"><h3>Occupied / Booked</h3><h2 id="adminOccupied">6</h2></div>
+  <div class="dash-card"><h3>Available Seats</h3><h2 id="adminAvailable">66</h2></div>
+ </div>
+ <p style="text-align:center;margin-top:25px;color:#64748b;font-size:13px">Demo dashboard. Actual administrator controls and shared data require a backend.</p>
+</section>
+
+<footer>
+ <h2>📚 LibraSpace</h2>
+ <p>Making library experiences smarter and simpler.</p>
+ <p>© 2026 LibraSpace | Student Project</p>
+</footer>
+
+<div class="modal-bg" id="loginModal">
+ <div class="modal">
+  <button class="close" onclick="closeModal()">×</button>
+  <h2>Student Login</h2>
+  <p style="color:#64748b;margin-bottom:18px;font-size:13px">Enter a display name for this local demo.</p>
+  <input id="studentName" placeholder="Your name">
+  <input id="studentEmail" type="email" placeholder="Your email">
+  <button class="primary" onclick="login()">Continue</button>
+ </div>
+</div>
+
+<script>
+const STORAGE_KEY = "libraspace_demo_v1";
+
+let saved = {};
+try {
+ saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+} catch(e) {
+ saved = {};
+}
+
+let currentUser = saved.user || null;
+let bookings = Array.isArray(saved.bookings) ? saved.bookings : [];
+let selected = null;
+
+const seats = [];
+
+for(let floor=1; floor<=3; floor++){
+ for(let number=1; number<=24; number++){
+  seats.push({
+   id:"F"+floor+"-"+String(number).padStart(2,"0"),
+   floor:floor,
+   number:number,
+   wifi:number%4!==0,
+   charging:number%3===0,
+   quiet:number%5!==0,
+   status:number%4===0 || number%7===0 ? "occupied":"available"
+  });
+ }
+}
+
+function saveData(){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify({
+  user:currentUser,
+  bookings:bookings
+ }));
+}
+
+function openLogin(){
+ document.getElementById("loginModal").style.display="flex";
+ if(currentUser){
+  document.getElementById("studentName").value=currentUser.name;
+  document.getElementById("studentEmail").value=currentUser.email;
+ }
+}
+
+function closeModal(){
+ document.getElementById("loginModal").style.display="none";
+}
+
+function login(){
+ const name=document.getElementById("studentName").value.trim();
+ const email=document.getElementById("studentEmail").value.trim();
+
+ if(!name || !email){
+  alert("Please enter your name and email.");
+  return;
+ }
+
+ currentUser={name,email};
+ saveData();
+ closeModal();
+ alert("Welcome to LibraSpace, "+name+"!");
+ updateStats();
+}
+
+function renderSeats(){
+ const floor=Number(document.getElementById("floor").value);
+ const filter=document.getElementById("filter").value;
+ const search=document.getElementById("search").value.toLowerCase();
+ const container=document.getElementById("seatContainer");
+
+ container.innerHTML=""
+ selected=null;
+ document.getElementById("selectedName").innerText="No seat selected";
+ document.getElementById("selectedInfo").innerText="Choose an available seat to continue.";
+
+ const visible=seats.filter(seat=>{
+  if(seat.floor!==floor)return false;
+  if(search && !seat.id.toLowerCase().includes(search))return false;
+  if(filter==="wifi" && !seat.wifi)return false;
+  if(filter==="charging" && !seat.charging)return false;
+  if(filter==="quiet" && !seat.quiet)return false;
+  return true;
+ });
+
+ if(visible.length===0){
+  container.innerHTML='<div class="empty">No matching seats found.</div>';
+  updateStats();
+  return;
+ }
+
+ visible.forEach(seat=>{
+  const div=document.createElement("div");
+  div.className="seat "+seat.status;
+
+  let status=seat.status==="available"?"Available":
+             seat.status==="occupied"?"Occupied":"Booked";
+
+  if(bookings.some(b=>b.id===seat.id && b.email===currentUser?.email && b.active)){
+   status="Your Booking";
+   div.className="seat booked";
+  }
+
+  div.innerHTML=`
+   <h3>${seat.id}</h3>
+   <p>${status}</p>
+   <div class="features">
+    ${seat.wifi?"📶 Wi-Fi":"No Wi-Fi"}<br>
+    ${seat.charging?"🔌 Charging":"No charging"}<br>
+    ${seat.quiet?"🤫 Quiet zone":"Standard zone"}
+   </div>
+  `;
+
+  if(seat.status==="available" && status!=="Your Booking"){
+   div.onclick=()=>selectSeat(seat.id);
+  }
+
+  if(selected===seat.id)div.classList.add("selected");
+
+  container.appendChild(div);
+ });
+
+ updateStats();
+}
+
+function selectSeat(id){
+ const seat=seats.find(s=>s.id===id);
+ if(!seat || seat.status!=="available")return;
+
+ selected=selected===id?null:id;
+
+ document.getElementById("selectedName").innerText=
+  selected?"Selected: "+selected:"No seat selected";
+
+ document.getElementById("selectedInfo").innerText=
+  selected?"Floor "+seat.floor+" | "+(seat.charging?"Charging available":"No charging point"):"Choose an available seat.";
+
+ renderSeatSelection();
+}
+
+function renderSeatSelection(){
+ const floor=Number(document.getElementById("floor").value);
+ const filter=document.getElementById("filter").value;
+ const search=document.getElementById("search").value.toLowerCase();
+
+ document.querySelectorAll(".seat").forEach(div=>{
+  const id=div.querySelector("h3")?.innerText;
+  if(!id)return;
+  div.classList.toggle("selected",id===selected);
+ });
+}
+
+function confirmBooking(){
+ if(!currentUser){
+  alert("Please log in first.");
+  openLogin();
+  return;
+ }
+
+ if(!selected){
+  alert("Please select a seat first.");
+  return;
+ }
+
+ const seat=seats.find(s=>s.id===selected);
+ if(!seat || seat.status!=="available"){
+  alert("This seat is no longer available.");
+  selected=null;
+  renderSeats();
+  return;
+ }
+
+ const already=bookings.some(b=>b.email===currentUser.email && b.active);
+ if(already){
+  alert("You already have an active booking. Cancel it before booking another seat.");
+  return;
+ }
+
+ bookings.push({
+  id:seat.id,
+  floor:seat.floor,
+  name:currentUser.name,
+  email:currentUser.email,
+  date:new Date().toLocaleString(),
+  active:true
+ });
+
+ seat.status="booked";
+ const bookedId=selected;
+ selected=null;
+ saveData();
+ renderSeats();
+ renderHistory();
+ updateStats();
+
+ document.getElementById("selectedName").innerText="Booking confirmed!";
+ document.getElementById("selectedInfo").innerText=bookedId+" has been reserved in this demo.";
+
+ alert("Successfully booked "+bookedId+"!");
+}
+
+function renderHistory(){
+ const list=document.getElementById("historyList");
+ list.innerHTML="";
+
+ const mine=currentUser?bookings.filter(b=>b.email===currentUser.email):[];
+
+ if(mine.length===0){
+  list.innerHTML='<div class="empty">No bookings yet. Select a seat to get started.</div>';
+  return;
+ }
+
+ mine.slice().reverse().forEach((booking)=>{
+  const row=document.createElement("div");
+  row.className="history-item";
+  row.innerHTML=`
+   <div>
+    <strong>${booking.id}</strong>
+    <p style="font-size:12px;color:#64748b;margin-top:6px">${booking.date}</p>
+   </div>
+   <div>
+    <span class="tag">${booking.active?"Active":"Cancelled"}</span>
+    ${booking.active?'<button class="cancel" style="display:block;margin-top:8px;color:#dc2626;background:none" data-id="'+booking.id+'">Cancel</button>':''}
+   </div>
+  `;
+  list.appendChild(row);
+ });
+
+ list.querySelectorAll(".cancel").forEach(button=>{
+  button.onclick=()=>cancelBooking(button.dataset.id);
+ });
+}
+
+function cancelBooking(id){
+ const booking=bookings.find(b=>b.id===id && b.email===currentUser?.email && b.active);
+ if(!booking)return;
+
+ if(!confirm("Cancel your booking for "+id+"?"))return;
+
+ booking.active=false;
+
+ const seat=seats.find(s=>s.id===id);
+ if(seat && seat.status==="booked")seat.status="available";
+
+ saveData();
+ renderSeats();
+ renderHistory();
+ updateStats();
+}
+
+function updateStats(){
+ const available=seats.filter(s=>s.status==="available").length;
+ const occupied=seats.filter(s=>s.status==="occupied").length;
+ const bookedCount=seats.filter(s=>s.status==="booked").length;
+
+ document.getElementById("total").innerText=seats.length;
+ document.getElementById("available").innerText=available;
+ document.getElementById("occupied").innerText=occupied+bookedCount;
+ document.getElementById("booked").innerText=
+  currentUser?bookings.filter(b=>b.email===currentUser.email && b.active).length:0;
+
+ document.getElementById("adminTotal").innerText=seats.length;
+ document.getElementById("adminOccupied").innerText=occupied+bookedCount;
+ document.getElementById("adminAvailable").innerText=available;
+}
+
+document.getElementById("loginModal").addEventListener("click",e=>{
+ if(e.target.id==="loginModal")closeModal();
+});
+
+renderSeats();
+renderHistory();
+updateStats();
+</script>
+
+</body>
+</html>
